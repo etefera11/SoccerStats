@@ -1,0 +1,50 @@
+@page "/matches/{Id:int}"
+@rendermode InteractiveServer
+@inject ApiClient Api
+
+<PageTitle>Match Detail - SoccerStats</PageTitle>
+
+@if (match == null)
+{
+    <p class="loading">Loading...</p>
+}
+else
+{
+    <h1>Match Detail</h1>
+    <div class="card match-detail-card">
+        <div class="match-header">
+            <a href="teams/@match.HomeTeamId" class="team-big">@match.HomeTeam?.Name</a>
+            <span class="score-big">@match.HomeScore - @match.AwayScore</span>
+            <a href="teams/@match.AwayTeamId" class="team-big">@match.AwayTeam?.Name</a>
+        </div>
+        <p class="muted">@match.Venue | @match.MatchDate.ToString("dd MMM yyyy") | @match.Season</p>
+    </div>
+
+    <h2>Goals</h2>
+    @if (match.Goals != null && match.Goals.Any())
+    {
+        <table class="data-table">
+            <thead><tr><th>Minute</th><th>Scorer</th><th>Type</th></tr></thead>
+            <tbody>
+                @foreach (var g in match.Goals.OrderBy(g => g.Minute))
+                {
+                    <tr>
+                        <td>@g.Minute'</td>
+                        <td><a href="players/@g.PlayerId">@g.Player?.FirstName @g.Player?.LastName</a></td>
+                        <td>@(g.IsPenalty ? "Penalty" : g.IsOwnGoal ? "Own Goal" : "")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="muted">No goals recorded.</p>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Match? match;
+    protected override async Task OnInitializedAsync() => match = await Api.GetMatch(Id);
+}

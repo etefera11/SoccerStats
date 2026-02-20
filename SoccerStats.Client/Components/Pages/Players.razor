@@ -1,0 +1,72 @@
+@page "/players"
+@rendermode InteractiveServer
+@inject ApiClient Api
+
+<PageTitle>Players - SoccerStats</PageTitle>
+<h1>Players</h1>
+
+<div class="filters">
+    <select @bind="selectedTeam" @bind:after="ApplyFilter">
+        <option value="0">All Teams</option>
+        @if (teams != null)
+        {
+            @foreach (var t in teams)
+            {
+                <option value="@t.Id">@t.Name</option>
+            }
+        }
+    </select>
+    <select @bind="selectedPosition" @bind:after="ApplyFilter">
+        <option value="">All Positions</option>
+        <option value="Goalkeeper">Goalkeeper</option>
+        <option value="Defender">Defender</option>
+        <option value="Midfielder">Midfielder</option>
+        <option value="Forward">Forward</option>
+    </select>
+</div>
+
+@if (filtered == null)
+{
+    <p class="loading">Loading...</p>
+}
+else
+{
+    <table class="data-table">
+        <thead><tr><th>Name</th><th>Position</th><th>Team</th><th>#</th></tr></thead>
+        <tbody>
+            @foreach (var p in filtered)
+            {
+                <tr>
+                    <td><a href="players/@p.Id">@p.FirstName @p.LastName</a></td>
+                    <td>@p.Position</td>
+                    <td><a href="teams/@p.TeamId">@p.Team?.Name</a></td>
+                    <td>@p.JerseyNumber</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Team>? teams;
+    private List<Player>? allPlayers;
+    private List<Player>? filtered;
+    private int selectedTeam;
+    private string selectedPosition = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        teams = await Api.GetTeams();
+        allPlayers = await Api.GetPlayers();
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        if (allPlayers == null) return;
+        filtered = allPlayers
+            .Where(p => selectedTeam == 0 || p.TeamId == selectedTeam)
+            .Where(p => string.IsNullOrEmpty(selectedPosition) || p.Position.ToString() == selectedPosition)
+            .ToList();
+    }
+}

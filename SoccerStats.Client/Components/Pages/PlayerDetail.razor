@@ -1,0 +1,60 @@
+@page "/players/{Id:int}"
+@rendermode InteractiveServer
+@inject ApiClient Api
+
+<PageTitle>@(player != null ? $"{player.FirstName} {player.LastName}" : "Player") - SoccerStats</PageTitle>
+
+@if (player == null)
+{
+    <p class="loading">Loading...</p>
+}
+else
+{
+    <h1>@player.FirstName @player.LastName</h1>
+    <div class="card info-card">
+        <p><strong>Team:</strong> <a href="teams/@player.TeamId">@player.Team?.Name</a></p>
+        <p><strong>Position:</strong> @player.Position</p>
+        <p><strong>Jersey:</strong> #@player.JerseyNumber</p>
+        <p><strong>Date of Birth:</strong> @player.DateOfBirth.ToString("dd MMM yyyy")</p>
+    </div>
+
+    @if (stats != null)
+    {
+        <h2>Statistics</h2>
+        <div class="stats-grid">
+            <div class="stat-card"><span class="stat-value">@stats.TotalGoals</span><span class="stat-label">Goals</span></div>
+            <div class="stat-card"><span class="stat-value">@stats.Penalties</span><span class="stat-label">Penalties</span></div>
+            <div class="stat-card"><span class="stat-value">@stats.MatchesWithGoals</span><span class="stat-label">Matches Scored</span></div>
+        </div>
+    }
+
+    @if (player.Goals != null && player.Goals.Any())
+    {
+        <h2>Goals</h2>
+        <table class="data-table">
+            <thead><tr><th>Match</th><th>Minute</th><th>Type</th></tr></thead>
+            <tbody>
+                @foreach (var g in player.Goals.OrderByDescending(g => g.MatchId))
+                {
+                    <tr>
+                        <td><a href="matches/@g.MatchId">Match #@g.MatchId</a></td>
+                        <td>@g.Minute'</td>
+                        <td>@(g.IsPenalty ? "Penalty" : g.IsOwnGoal ? "Own Goal" : "Open Play")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Player? player;
+    private PlayerStatsDto? stats;
+
+    protected override async Task OnInitializedAsync()
+    {
+        player = await Api.GetPlayer(Id);
+        stats = await Api.GetPlayerStats(Id);
+    }
+}

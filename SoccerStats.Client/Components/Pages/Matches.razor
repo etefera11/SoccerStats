@@ -1,0 +1,28 @@
+@page "/matches"
+@rendermode InteractiveServer
+@inject ApiClient Api
+
+<PageTitle>Matches - SoccerStats</PageTitle>
+<h1>Matches</h1>
+
+@if (matches == null)
+{
+    <p class="loading">Loading...</p>
+}
+else
+{
+    @foreach (var m in matches)
+    {
+        <a href="matches/@m.Id" class="match-row">
+            <span class="team-name">@m.HomeTeam?.Name</span>
+            <span class="score">@m.HomeScore - @m.AwayScore</span>
+            <span class="team-name">@m.AwayTeam?.Name</span>
+            <span class="match-date">@m.MatchDate.ToString("dd MMM yyyy")</span>
+        </a>
+    }
+}
+
+@code {
+    private List<Match>? matches;
+    protected override async Task OnInitializedAsync() => matches = await Api.GetMatches();
+}

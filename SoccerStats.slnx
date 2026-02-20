@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="SoccerStats.Client/SoccerStats.Client.csproj" />
+  <Project Path="SoccerStats.Database/SoccerStats.Database.csproj" />
+  <Project Path="SoccerStats.Logic/SoccerStats.Logic.csproj" />
+  <Project Path="SoccerStats.Server/SoccerStats.Server.csproj" />
+</Solution>

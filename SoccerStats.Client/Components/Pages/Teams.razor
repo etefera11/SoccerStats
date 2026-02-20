@@ -1,0 +1,30 @@
+@page "/teams"
+@rendermode InteractiveServer
+@inject ApiClient Api
+
+<PageTitle>Teams - SoccerStats</PageTitle>
+<h1>Teams</h1>
+
+@if (teams == null)
+{
+    <p class="loading">Loading...</p>
+}
+else
+{
+    <div class="card-grid">
+        @foreach (var team in teams)
+        {
+            <a href="teams/@team.Id" class="card team-card">
+                <h3>@team.Name</h3>
+                <p>@team.City</p>
+                <p class="muted">@team.Stadium</p>
+                <p class="muted">Founded @team.FoundedYear</p>
+            </a>
+        }
+    </div>
+}
+
+@code {
+    private List<Team>? teams;
+    protected override async Task OnInitializedAsync() => teams = await Api.GetTeams();
+}

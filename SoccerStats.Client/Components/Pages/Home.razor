@@ -1,0 +1,88 @@
+@page "/"
+@rendermode InteractiveServer
+@inject ApiClient Api
+
+<PageTitle>Dashboard - SoccerStats</PageTitle>
+
+<h1>Dashboard</h1>
+
+@if (leagueTable == null)
+{
+    <p class="loading">Loading...</p>
+}
+else
+{
+    <div class="dashboard-grid">
+        <div class="card">
+            <h2>League Table</h2>
+            <table class="data-table">
+                <thead>
+                    <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>
+                </thead>
+                <tbody>
+                    @{ var pos = 1; }
+                    @foreach (var entry in leagueTable)
+                    {
+                        <tr>
+                            <td>@(pos++)</td>
+                            <td><a href="teams/@entry.TeamId">@entry.TeamName</a></td>
+                            <td>@entry.Played</td><td>@entry.Won</td><td>@entry.Drawn</td><td>@entry.Lost</td>
+                            <td>@entry.GoalsFor</td><td>@entry.GoalsAgainst</td>
+                            <td class="@(entry.GoalDifference >= 0 ? "text-green" : "text-red")">@entry.GoalDifference</td>
+                            <td class="bold">@entry.Points</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Top Scorers</h2>
+            <table class="data-table">
+                <thead><tr><th>Player</th><th>Team</th><th>Goals</th></tr></thead>
+                <tbody>
+                    @if (topScorers != null)
+                    {
+                        @foreach (var s in topScorers.Take(5))
+                        {
+                            <tr>
+                                <td><a href="players/@s.PlayerId">@s.PlayerName</a></td>
+                                <td>@s.TeamName</td>
+                                <td class="bold">@s.Goals</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Recent Matches</h2>
+            @if (recentMatches != null)
+            {
+                @foreach (var m in recentMatches)
+                {
+                    <a href="matches/@m.Id" class="match-row">
+                        <span class="team-name">@m.HomeTeam?.Name</span>
+                        <span class="score">@m.HomeScore - @m.AwayScore</span>
+                        <span class="team-name">@m.AwayTeam?.Name</span>
+                        <span class="match-date">@m.MatchDate.ToString("dd MMM yyyy")</span>
+                    </a>
+                }
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private List<LeagueTableEntry>? leagueTable;
+    private List<TopScorerDto>? topScorers;
+    private List<Match>? recentMatches;
+
+    protected override async Task OnInitializedAsync()
+    {
+        leagueTable = await Api.GetLeagueTable();
+        topScorers = await Api.GetTopScorers();
+        recentMatches = await Api.GetRecentMatches();
+    }
+}

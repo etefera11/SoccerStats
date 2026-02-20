@@ -1,0 +1,64 @@
+@page "/teams/{Id:int}"
+@rendermode InteractiveServer
+@inject ApiClient Api
+
+<PageTitle>@(team?.Name ?? "Team") - SoccerStats</PageTitle>
+
+@if (team == null)
+{
+    <p class="loading">Loading...</p>
+}
+else
+{
+    <h1>@team.Name</h1>
+    <div class="card info-card">
+        <p><strong>City:</strong> @team.City</p>
+        <p><strong>Stadium:</strong> @team.Stadium</p>
+        <p><strong>Founded:</strong> @team.FoundedYear</p>
+    </div>
+
+    <h2>Roster</h2>
+    <table class="data-table">
+        <thead><tr><th>#</th><th>Name</th><th>Position</th><th>DOB</th></tr></thead>
+        <tbody>
+            @if (team.Players != null)
+            {
+                @foreach (var p in team.Players.OrderBy(p => p.JerseyNumber))
+                {
+                    <tr>
+                        <td>@p.JerseyNumber</td>
+                        <td><a href="players/@p.Id">@p.FirstName @p.LastName</a></td>
+                        <td>@p.Position</td>
+                        <td>@p.DateOfBirth.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    <h2>Recent Matches</h2>
+    @if (matches != null)
+    {
+        @foreach (var m in matches.Take(5))
+        {
+            <a href="matches/@m.Id" class="match-row">
+                <span class="team-name">@m.HomeTeam?.Name</span>
+                <span class="score">@m.HomeScore - @m.AwayScore</span>
+                <span class="team-name">@m.AwayTeam?.Name</span>
+                <span class="match-date">@m.MatchDate.ToString("dd MMM yyyy")</span>
+            </a>
+        }
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Team? team;
+    private List<Match>? matches;
+
+    protected override async Task OnInitializedAsync()
+    {
+        team = await Api.GetTeam(Id);
+        matches = await Api.GetMatchesByTeam(Id);
+    }
+}

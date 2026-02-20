@@ -1,0 +1,91 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --bg: #0f1419;
+    --card: #1a1f2e;
+    --card-hover: #222838;
+    --accent: #3b82f6;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --border: #2d3548;
+}
+
+html, body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.app-layout { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar { width: 240px; background: var(--card); border-right: 1px solid var(--border); padding: 1.5rem 0; position: fixed; top: 0; bottom: 0; overflow-y: auto; }
+.sidebar-header { padding: 0 1.5rem 1.5rem; border-bottom: 1px solid var(--border); }
+.sidebar-header h2 { color: var(--accent); font-size: 1.25rem; }
+.nav-list { list-style: none; padding: 0.5rem 0; }
+.nav-list li { padding: 0; }
+.nav-link { display: block; padding: 0.75rem 1.5rem; color: var(--text-muted); transition: all 0.15s; text-decoration: none !important; }
+.nav-link:hover, .nav-link.active { background: var(--card-hover); color: var(--text); border-left: 3px solid var(--accent); }
+
+/* Main */
+.main-content { margin-left: 240px; padding: 2rem; flex: 1; max-width: 1200px; }
+
+h1 { font-size: 1.75rem; margin-bottom: 1.5rem; }
+h2 { font-size: 1.25rem; margin: 1.5rem 0 1rem; color: var(--text-muted); }
+
+/* Cards */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; margin-bottom: 1rem; }
+.card h2 { margin-top: 0; }
+
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.team-card { display: block; transition: border-color 0.15s; text-decoration: none !important; color: var(--text); }
+.team-card:hover { border-color: var(--accent); }
+.team-card h3 { color: var(--accent); margin-bottom: 0.25rem; }
+.team-card p { margin: 0.15rem 0; }
+
+/* Dashboard */
+.dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+
+/* Tables */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, .data-table td { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+.data-table th { color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.data-table tbody tr:hover { background: var(--card-hover); }
+
+/* Match rows */
+.match-row { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 0.5rem; text-decoration: none !important; color: var(--text); transition: border-color 0.15s; }
+.match-row:hover { border-color: var(--accent); }
+.match-row .team-name { flex: 1; }
+.match-row .team-name:last-of-type { text-align: right; flex-direction: row-reverse; }
+.match-row .score { font-weight: 700; font-size: 1.1rem; min-width: 60px; text-align: center; }
+.match-row .match-date { color: var(--text-muted); font-size: 0.85rem; min-width: 100px; text-align: right; }
+
+/* Match detail */
+.match-detail-card { text-align: center; }
+.match-header { display: flex; justify-content: center; align-items: center; gap: 2rem; margin-bottom: 0.75rem; }
+.team-big { font-size: 1.25rem; font-weight: 600; }
+.score-big { font-size: 2rem; font-weight: 700; }
+
+/* Info card */
+.info-card p { margin: 0.35rem 0; }
+
+/* Stats */
+.stats-grid { display: flex; gap: 1rem; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; text-align: center; min-width: 120px; }
+.stat-value { display: block; font-size: 2rem; font-weight: 700; color: var(--accent); }
+.stat-label { display: block; color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem; }
+
+/* Filters */
+.filters { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+.filters select { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+
+/* Utility */
+.bold { font-weight: 700; }
+.muted { color: var(--text-muted); }
+.text-green { color: var(--green); }
+.text-red { color: var(--red); }
+.loading { color: var(--text-muted); }
+
+/* Remove scoped CSS interference */
+.sidebar .nav-link::after { display: none !important; }
